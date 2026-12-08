@@ -1,32 +1,41 @@
 services:
   backend:
     build:
-      context: ./platform/backend
+      context: ./backend
       dockerfile: Dockerfile
-    container_name: krhi-backend
+    container_name: ruralpulse-backend
     ports:
-      - "8000:8000"
+      - "8008:8008"
     env_file:
-      - .env
+      - ./backend/.env
+    environment:
+      - DATASETS_DIR=/app/data/datasets
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/storage/karnataka_health.db}
     volumes:
-      - ./platform/backend/krhi.db:/app/krhi.db
+      - ./data/datasets:/app/data/datasets:ro
+      - ./data/demo:/app/data/demo:ro
+      - ruralpulse_storage:/app/storage
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8008/health"]
+      interval: 15s
       timeout: 5s
       retries: 3
 
   frontend:
     build:
-      context: ./platform/frontend
+      context: ./frontend
       dockerfile: Dockerfile
-    container_name: krhi-frontend
+    container_name: ruralpulse-frontend
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+      - NEXT_PUBLIC_API_URL=/api/v1
+      - BACKEND_INTERNAL_URL=http://backend:8008
     depends_on:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  ruralpulse_storage:

@@ -1,0 +1,3 @@
+district_code,immunization_coverage,anc_coverage,institutional_delivery,source
+545,58.0,54.0,72.0,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+526,96.5,94.0,99.0,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

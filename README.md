@@ -1,281 +1,162 @@
-# 🏥 Karnataka Rural Healthcare Intelligence Platform (KRHI)
+# RuralPulse — Karnataka Rural Healthcare Intelligence & Spatial Decision Support Platform
 
-> **AI-Assisted Rural Healthcare Decision Support & Mobile Medical Unit (MMU) Dispatch Platform for Government of Karnataka**
+**RuralPulse** is a full-stack spatial decision-support platform built for **Karnataka rural public health administration** across **31 districts, 240 taluks, and 30,771 Local Government Directory (LGD) villages**. It integrates demographic, facility, accessibility, nutrition, and hazard baseline datasets into a deterministic 10-dimensional vulnerability index (`0–100`), human-in-the-loop intervention plans, Mobile Medical Unit (MMU) mission lifecycle tracking, and tamper-evident audit logging.
 
----
-
-## 📌 Executive Overview
-
-The **Karnataka Rural Healthcare Intelligence Platform (KRHI)** is an AI-powered, multi-layered decision-support platform designed for District Health Officers (DHOs), Mobile Medical Unit (MMU) Coordinators, and State Health Administrators in Karnataka, India. 
-
-Leveraging official 6-digit **Local Government Directory (LGD 2026)** codes across **30,771 villages**, **240 taluks**, and **31 districts**, KRHI combines 11 real-world health domain datasets with a **4-Tier AI Fallback Cascade** (powered by **IBM watsonx.ai** and **Groq Cloud API**) to provide real-time vulnerability scoring, explainable risk factors, and automated resource deployment recommendations.
+> **Decision-Support Disclaimer:** Vulnerability indices and recommendations support administrative resource planning and MMU outreach prioritization only. They are **not** clinical diagnoses, and all approvals and dispatch decisions require authorized human officers.
 
 ---
 
-## 🌟 Key Platform Capabilities
+## Repository Structure
 
-- **11-Layer Domain Health Indicators**: Real-time integration of demographic, epidemiological, spatial, seasonal, and infrastructural datasets.
-- **4-Tier Zero-Failure AI Cascade**: 
-  1. **Primary**: IBM watsonx.ai (`ibm/granite-3-8b-instruct`)
-  2. **Secondary**: Groq Cloud API (`groq/compound` - Llama 3.3 / Llama 3.1)
-  3. **Tertiary**: xAI Grok API (`grok-beta`)
-  4. **Deterministic Engine**: Rule-based fallback shield guaranteeing 100% uptime.
-- **Multi-Factor Risk Scoring Engine**: Calculates composite vulnerability scores (0–100) and categorizes villages into:
-  - 🔴 **CRITICAL** ($\ge 75.0$)
-  - 🟡 **HIGH** ($60.0 - 74.9$)
-  - 🔵 **MEDIUM** ($40.0 - 59.9$)
-  - 🟢 **LOW** ($< 40.0$)
-- **Explainable AI (XAI)**: Breaks down risk scores into top contributing factors (e.g., PHC transit distance, seasonal road blockage, ANC gap, water quality index).
-- **Strict Role-Based Access Control (RBAC)**: Custom scoped views for District Health Officers (DHO), MMU Coordinators, State Administrators, and System Administrators.
-
----
-
-## 🔄 High-Level Platform Workflow
-
-```mermaid
-flowchart LR
-    A["📊 Data Ingestion<br/>(11 Health Domain Datasets)"] --> B["🧮 Scoring Engine<br/>(Composite Risk Score 0-100)"]
-    B --> C["🤖 AI Copilot Cascade<br/>(watsonx ➔ Groq ➔ Grok ➔ Fallback)"]
-    C --> D["🔑 Role-Based Dashboard (RBAC)<br/>(DHO / MMU / State / Admin Views)"]
-    D --> E["🚑 Field Deployment<br/>(MMU Dispatch / Vaccine Buffer / ASHA)"]
+```text
+RuralPulse/
+├── backend/                     # FastAPI REST API, RBAC, scoring engine, ETL, audit & CSV services
+│   ├── app/
+│   │   ├── core/                # 7-role RBAC & jurisdiction isolation (rbac.py), CSV safety (csv_safety.py)
+│   │   ├── etl/                 # Modular Extract -> Validate -> Transform -> Load pipeline
+│   │   ├── models/              # SQLAlchemy ORM models & Pydantic schemas
+│   │   ├── routers/             # 12 versioned FastAPI routers under /api/v1
+│   │   ├── services/            # Auth, AuditLogger, 10-D scoring, PHC matcher, demo workflow & weather sync
+│   │   ├── config.py            # Environment-driven configuration & production guards
+│   │   ├── database.py          # SQLAlchemy session & engine setup (SQLite / PostgreSQL)
+│   │   ├── db_migrations.py     # Additive migrations, SQLite audit triggers & demo sync helper
+│   │   ├── main.py              # FastAPI app entrypoint, CORS & HTTP security headers
+│   │   └── seed_data.py         # Reproducible DB initialization from data/datasets/
+│   ├── migrations/              # PostgreSQL + PostGIS DDL (001_postgis_production_schema.sql)
+│   ├── scripts/                 # Operational maintenance scripts (recalculate_scores.py)
+│   ├── tests/                   # Isolated Pytest test suite (conftest.py + test_*.py)
+│   ├── Dockerfile               # Backend container image (port 8008)
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/                    # Next.js 14 App Router + TypeScript + Tailwind CSS + Leaflet UI
+│   ├── src/
+│   │   ├── app/                 # 13 App Router pages (dashboard, map, villages, mmu, admin, etc.)
+│   │   ├── components/          # Shell guards, Leaflet map component, village detail drawer
+│   │   └── lib/                 # Axios client (/api/v1 proxy), AuthContext, TypeScript types
+│   ├── Dockerfile
+│   ├── next.config.js           # Rewrites /api/v1/* to BACKEND_INTERNAL_URL
+│   └── .env.example
+├── data/
+│   ├── datasets/                # 11 canonical runtime CSV datasets (01_ through 11_)
+│   ├── demo/                    # Synthetic evaluation demo CSVs & 99_demo_validation_conflicts.csv
+│   ├── raw/                     # Upstream government source CSVs (LGD, HMIS, NFHS-5, RHS)
+│   ├── integrated/              # Combined village health profile extract
+│   ├── legacy_samples/          # Intermediate/prototype layer CSVs from initial ETL runs
+│   └── metadata/                # Data dictionary, quality report, missingness & lineage
+├── etl/                         # CLI ETL runner (run_etl.py), demo controller (manage_demo.py) & generators
+├── docs/                        # Architecture, Scoring, ETL, Demo, Data Quality, Security, Testing & Deploy guides
+├── scripts/proposal/            # Ministerial proposal document generation scripts
+├── docker-compose.yml           # Local/VM full-stack orchestration (backend:8008 + frontend:3000)
+├── render.yaml                  # Render web service deployment blueprint
+└── .env.example                 # Root environment template
 ```
 
 ---
 
-## 🏗 Detailed System Architecture
+## Core Capabilities & Role Model
 
-```mermaid
-flowchart TD
-    subgraph DataLayer [11-Layer Health Domain Datasets]
-        D1[Demographics & LGD]
-        D2[PHC Transit & Infra]
-        D3[Maternal & Child Health]
-        D4[Epidemiological Data]
-        D5[Monsoon Road Hazards]
-    end
+RuralPulse enforces **7 backend-verified RBAC roles** with district/taluk/facility jurisdiction isolation:
 
-    subgraph Backend [FastAPI Backend Engine - Port 8000]
-        API[FastAPI Router /api/v1]
-        DB[(SQLite / PostgreSQL krhi.db)]
-        RBAC[RBAC JWT Middleware]
-        SCORE[7-Dimension Composite Scoring]
-        
-        subgraph AICascade [4-Tier AI Copilot Cascade]
-            T1[Tier 1: IBM watsonx.ai]
-            T2[Tier 2: Groq Cloud API]
-            T3[Tier 3: xAI Grok API]
-            T4[Tier 4: Zero-Failure Engine]
-            T1 -->|Fallback| T2
-            T2 -->|Fallback| T3
-            T3 -->|Fallback| T4
-        end
-    end
-
-    subgraph Frontend [Next.js 15 Tailwind Dashboard - Port 3000]
-        UI1[Executive Dashboard]
-        UI2[Village Intelligence Modal]
-        UI3[Geospatial Map Intelligence]
-        UI4[System User Administration]
-    end
-
-    DataLayer --> SCORE
-    SCORE --> DB
-    API --> RBAC
-    API --> AICascade
-    Frontend <-->|REST API / JWT| API
-```
+| Role | Jurisdiction Scope | Operational Capabilities |
+| :--- | :--- | :--- |
+| `STATE_ADMIN` | Statewide (31 Districts) | Full analytics, recommendation/MMU authorization, user admin, CSV import, audit inspection |
+| `STATE_HEALTH_OFFICER` | Statewide (31 Districts) | Analytics, clinical recommendation review, MMU dispatch oversight, alert actions, reports |
+| `DHO` | Assigned District | District-locked dashboards, recommendation review, MMU dispatch authorization, alerts, reports |
+| `THO` | Assigned Taluk | Taluk-locked dashboards, recommendation review, MMU coordination, alerts, reports |
+| `PHC_MO` | Assigned Taluk / Facility (`facility_id`) | Local catchment villages, PHC facility profile, Anganwadi nutrition, local alerts |
+| `MMU_COORDINATOR` | Assigned District MMU Fleet | Execution lifecycle (`ASSIGNED -> DISPATCHED -> IN_PROGRESS -> COMPLETED`); cannot self-approve dispatches |
+| `SYS_ADMIN` | Statewide Technical Admin | User provisioning, validated CSV imports/rollbacks, tamper-chain verification; blocked from clinical/MMU approval |
 
 ---
 
-## 📂 Project Structure
+## Quick Start (Local Development)
 
-```directory
-IBM HACK/
-├── platform/
-│   ├── backend/                 # FastAPI Python Backend
-│   │   ├── app/
-│   │   │   ├── api/v1/          # REST Endpoints (watsonx, villages, admin, auth)
-│   │   │   ├── core/            # Config, Security, RBAC definitions
-│   │   │   ├── db/              # SQLAlchemy session & base
-│   │   │   ├── models.py        # Database ORM schemas
-│   │   │   └── services/        # Scoring, AI Cascade, Audit, Ingestion
-│   │   ├── krhi.db              # SQLite Database (30,771 villages)
-│   │   ├── requirements.txt     # Python Dependencies
-│   │   └── Dockerfile           # Backend Containerfile
-│   └── frontend/                # Next.js 15 React Frontend
-│       ├── src/
-│       │   ├── components/      # UI Views, Modals, Dashboard, Maps
-│       │   ├── lib/             # API client, Mock fallbacks, RBAC types
-│       │   └── app/             # App Router pages
-│       ├── package.json         # Node Dependencies
-│       └── Dockerfile           # Frontend Containerfile
-├── .env.example                 # Sanitized Environment Template
-├── .gitignore                   # Excludes credentials & databases
-├── docker-compose.yml           # Local Multi-Container Orchestration
-└── render.yaml                  # 1-Click Render Cloud Deployment Blueprint
-```
-
----
-
-## ⚡ Quickstart Guide
-
-### Prerequisites
-- **Python**: 3.11+
-- **Node.js**: 20+ (for local frontend build)
-- **Docker & Docker Compose**: (Optional, for containerized run)
-
----
-
-### Option 1: Local Development
-
-#### 1. Setup Environment Variables
-Copy `.env.example` to `.env` in the root directory and add your API keys:
+### 1. Backend Setup & Reproducible Database Initialization
 ```bash
-cp .env.example .env
-```
-Key variables inside `.env`:
-```env
-GROQ_API_KEY=gsk_your_groq_api_key_here
-WATSONX_APIKEY=ApiKey-your_watsonx_key_here
-WATSONX_PROJECT_ID=your_project_id_here
-WATSONX_URL=https://us-south.ml.cloud.ibm.com
-WATSONX_MODEL_ID=ibm/granite-3-8b-instruct
-```
-
-#### 2. Launch Backend (FastAPI)
-```bash
-cd platform/backend
+cd backend
+python -m venv venv
+# Windows: venv\Scripts\activate  |  Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+copy .env.example .env   # Windows (or: cp .env.example .env)
 ```
-- **Backend API**: `http://localhost:8000`
-- **Swagger Docs**: `http://localhost:8000/docs`
 
-#### 3. Launch Frontend (Next.js)
+To initialize a fresh local SQLite database (`karnataka_health.db`) from `data/datasets/` in evaluation mode, set a temporary evaluation password in `backend/.env` (`DEMO_MODE=true` and `DEMO_USER_PASSWORD=<your-local-password>`), or omit `DEMO_USER_PASSWORD` to let the seeder generate a random password printed once to your terminal:
 ```bash
-cd platform/frontend
+python -m app.seed_data
+python -m uvicorn app.main:app --reload --port 8008
+```
+Interactive OpenAPI docs: `http://127.0.0.1:8008/api/v1/docs`
+
+### 2. Frontend Setup
+```bash
+cd frontend
 npm install
 npm run dev
 ```
-- **Frontend Dashboard**: `http://localhost:3000`
+Open `http://localhost:3000` in your browser and sign in with the email and password provisioned during database initialization. Next.js automatically proxies `/api/v1/*` requests to `http://127.0.0.1:8008` via `next.config.js`.
 
 ---
 
-### Option 2: Run via Docker Compose
+## Environment Variable Reference
 
-Make sure you are inside the project root directory (`d:\IBM HACK`):
-
-```bash
-# Build and start all services in detached mode
-docker compose up --build -d
-
-# View container status
-docker compose ps
-
-# View live logs
-docker compose logs -f
-```
-
----
-
-### Option 3: Deploy to Cloud via Render (1-Click Blueprint)
-
-1. Push this repository to **GitHub**.
-2. Go to [Render Dashboard](https://dashboard.render.com) $\rightarrow$ **New +** $\rightarrow$ **Blueprint**.
-3. Connect your repository; Render will automatically detect `render.yaml`.
-4. Enter your `GROQ_API_KEY`, `WATSONX_APIKEY`, and `WATSONX_PROJECT_ID` when prompted.
-5. Click **Apply**.
-
----
-
-## 🔐 Default Demo Accounts
-
-| Role | Email | Password | Scope |
-| :--- | :--- | :--- | :--- |
-| **System Administrator** | `admin@karnataka.demo` | `Demo@2026` | Statewide / Full Control |
-| **District Health Officer** | `dho@karnataka.demo` | `Demo@2026` | Davanagere / Bagalkote Scope |
-| **MMU Coordinator** | `mmu@karnataka.demo` | `Demo@2026` | MMU Fleet Routing |
-| **State Health Admin** | `state@karnataka.demo` | `Demo@2026` | Statewide Analytics |
-
----
-
-## 🛠 Technology Stack Architecture
-
-### Technology Stack Flowchart
-
-```mermaid
-flowchart TD
-    subgraph UI ["🎨 1. Frontend Layer (Client Side)"]
-        N1["Next.js 15 App Router"]
-        N2["React 19 & Tailwind CSS v4"]
-        N3["MapLibre GL Geospatial Map"]
-        N4["Recharts Analytics & Lucide Icons"]
-        N5["TanStack React Query API Client"]
-        N1 --- N2 --- N3 --- N4 --- N5
-    end
-
-    subgraph API ["⚡ 2. API Gateway & Security Layer"]
-        A1["FastAPI ASGI Router (/api/v1)"]
-        A2["PyJWT OAuth2 Bearer Auth"]
-        A3["RBAC District Scoping Middleware"]
-        A4["Pydantic v2 Input/Output Validation"]
-        A1 --- A2 --- A3 --- A4
-    end
-
-    subgraph CORE ["🧮 3. Business & Scoring Engine"]
-        C1["7-Dimension Composite Risk Scorer"]
-        C2["Explainable AI (XAI) Factor Extractor"]
-        C3["Audit Logging & Provenance Tracker"]
-        C1 --- C2 --- C3
-    end
-
-    subgraph AI ["🤖 4. Multi-Tier AI Cascade"]
-        L1["Tier 1: IBM watsonx.ai (ibm/granite-3-8b-instruct)"]
-        L2["Tier 2: Groq Cloud API (groq/compound)"]
-        L3["Tier 3: xAI Grok API (grok-beta)"]
-        L4["Tier 4: Zero-Failure Deterministic Engine"]
-        L1 -->|Fallback| L2
-        L2 -->|Fallback| L3
-        L3 -->|Fallback| L4
-    end
-
-    subgraph DATA ["💾 5. Data Foundation & Storage"]
-        D1[("SQLite (krhi.db) / PostgreSQL")]
-        D2["SQLAlchemy 2.0 ORM"]
-        D3["11-Layer LGD 2026 Village Datasets"]
-        D1 --- D2 --- D3
-    end
-
-    subgraph INFRA ["🚀 6. Containerization & Cloud Deployment"]
-        I1["Docker & Docker Compose"]
-        I2["Render Blueprint (render.yaml)"]
-        I3["Uvicorn ASGI Server"]
-        I1 --- I2 --- I3
-    end
-
-    UI <-->|REST API / JSON| API
-    API --> CORE
-    CORE --> AI
-    CORE <--> DATA
-    API --> INFRA
-```
-
----
-
-### Tech Stack Component Summary
-
-| Layer | Technologies & Frameworks | Function |
+| Variable | Component | Default / Purpose |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js 15, React 19, Tailwind CSS v4, MapLibre GL, Recharts | Interactive DHO/MMU dashboards, geospatial village maps, XAI factor modals |
-| **API Gateway** | Python 3.11, FastAPI, Pydantic v2, PyJWT | REST API endpoints, JWT authentication, RBAC role scoping |
-| **Scoring Engine** | Python, NumPy, Pandas, Scikit-learn | 7-dimension composite risk scoring (0–100) & risk driver extraction |
-| **AI Copilot** | IBM watsonx.ai, Groq Cloud API, xAI Grok, Rule Engine | 4-tier LLM fallback cascade for 100% reliable executive briefing generation |
-| **Data & ORM** | SQLite (`krhi.db`), PostgreSQL, SQLAlchemy 2.0 | 30,771 villages linked via 6-digit LGD 2026 codes across 11 health domains |
-| **DevOps & Cloud** | Docker, Docker Compose, Render Blueprint (`render.yaml`) | Multi-container orchestration & 1-click cloud deployment |
+| `ENVIRONMENT` | Backend | `development`, `test`, or `production` |
+| `DEMO_MODE` | Backend | `false` (enable only in non-production evaluation environments) |
+| `DEMO_USER_PASSWORD` | Backend | Password used when auto-provisioning demo personas in local `DEMO_MODE` |
+| `BOOTSTRAP_ADMIN_PASSWORD` | Backend | Used by `seed_data.py` to create initial `STATE_ADMIN` in non-demo mode |
+| `SECRET_KEY` | Backend | Required (`>= 32` chars, non-placeholder) in `production`; auto-generated in local dev |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Backend | `60` |
+| `DATABASE_URL` | Backend | `sqlite:///./karnataka_health.db` or PostgreSQL/PostGIS DSN |
+| `ALLOWED_ORIGINS` | Backend | Comma-separated explicit origins (wildcard `*` blocked in production) |
+| `DATASETS_DIR` | Backend | `../data/datasets` |
+| `GROQ_API_KEY`, `WATSONX_API_KEY`, `WATSONX_PROJECT_ID` | Backend | Optional external LLM keys; falls back to `DETERMINISTIC_RULES_V2` when empty |
+| `HMIS_*`, `POSHAN_*`, `IMD_*`, `DVDMS_*`, `GPS_108_*`, `ABDM_*` | Backend | Optional institutional API credentials (unconnected by default) |
+| `NEXT_PUBLIC_API_URL` | Frontend | `/api/v1` |
+| `BACKEND_INTERNAL_URL` | Frontend | `http://127.0.0.1:8008` |
 
 ---
 
-## 📜 License & Compliance
+## Testing, ETL & Controlled Demo CLI
 
-Developed for Government of Karnataka Health & Family Welfare Department hackathons and public health decision support. Utilizes official LGD 2026 geographical codes.
+- **Backend (Isolated Pytest Suite — does not mutate `karnataka_health.db`)**:
+  ```bash
+  cd backend
+  python -m pytest -v
+  ```
+- **Frontend (TypeScript & Production Build)**:
+  ```bash
+  cd frontend
+  npx tsc --noEmit
+  npm run build
+  ```
+- **Reproducible ETL CLI (`Extract -> Validate -> Transform -> Load`)**:
+  ```bash
+  python etl/run_etl.py --dataset anganwadi_nutrition --file data/demo/demo_anganwadi_nutrition.csv --dry-run
+  python etl/run_etl.py --dataset anganwadi_nutrition --file data/demo/demo_anganwadi_nutrition.csv
+  ```
+- **Controlled Demo Scenario Manager (Non-production evaluation only)**:
+  ```bash
+  python etl/manage_demo.py --action status
+  python etl/manage_demo.py --action load
+  python etl/manage_demo.py --action reset
+  ```
 
+---
+
+## Detailed Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Database & Seeding](docs/DATABASE.md)
+- [10-Dimensional Vulnerability Index](docs/AI_MODEL.md)
+- [Scoring Methodology & Thresholds](docs/SCORING_METHODOLOGY.md)
+- [Reproducible ETL Pipeline](docs/ETL_PIPELINE.md)
+- [Synthetic Demo Data Guide](docs/DEMO_DATA.md)
+- [Data Sources & Provenance](docs/DATA_SOURCES.md)
+- [Data Quality Report](docs/DATA_QUALITY_REPORT.md)
+- [Geographic Anomaly & PHC Matching Report](docs/GEOGRAPHIC_ANOMALY_REPORT.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [Security Controls](docs/SECURITY.md)
+- [Testing Guide](docs/TESTING.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Known Limitations & Integration Status](docs/KNOWN_LIMITATIONS.md)

@@ -1,0 +1,3 @@
+district_code,district_name,taluk_code,taluk_name,rainfall,temperature,humidity,heavy_rainfall_warning,source
+534,Dakshina Kannada,5562,Bantval,79.4,29.5,94.0,YES,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+545,Mysuru,5573,Heggadadevankote,62.0,41.2,82.0,HIGH,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

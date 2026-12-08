@@ -1,0 +1,26 @@
+{
+  "seed": 2026,
+  "provenance_classification": "SYNTHETIC_DEMO_DATA",
+  "disclaimer": "Strictly synthetic interview/evaluation scenarios. Never cite as official government statistics.",
+  "scenarios_covered": [
+    "High healthcare vulnerability (travel time, flood barrier, distance)",
+    "Low healthcare vulnerability (urban-fringe well-served baseline)",
+    "Poor maternal & child health indicators (54% ANC, 72% institutional delivery)",
+    "Low immunization coverage (58% coverage deficit)",
+    "Nutrition-related concerns (6 SAM & 12 MAM cases among 60 screened)",
+    "Infrastructure limitations (unpaved road, poor 2G/no signal, open well/stream)",
+    "Inadequate operational resources (0/3 doctors, 1/4 nurses in DEMO-FAC-545-01)",
+    "Environmental hazards (heavy rainfall warning YES / HIGH, heat >= 40C)",
+    "Missing survey data (blank amenities preserving missing indicators cleanly)",
+    "Conflicting/invalid validation rows (99_demo_validation_conflicts.csv)"
+  ],
+  "files": [
+    "99_demo_validation_conflicts.csv",
+    "demo_anganwadi_nutrition.csv",
+    "demo_health_facilities.csv",
+    "demo_health_indicators.csv",
+    "demo_village_accessibility.csv",
+    "demo_village_demographics.csv",
+    "demo_weather_hazards.csv"
+  ]
+}

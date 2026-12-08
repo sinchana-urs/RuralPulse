@@ -1,0 +1,5 @@
+anganwadi_id,anganwadi_name,village_code,district_code,taluk_code,children_registered,children_screened,sam_cases,mam_cases,source
+AWC-DEMO-524-01,DEMO Karadigudd High-Risk Nutrition Centre,598625,524,5446,75,70,5,11,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-DEMO-545-01,DEMO Yelehundikaval Severe SAM Centre,618842,545,5573,65,60,6,12,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-DEMO-526-01,DEMO Devanahalli Healthy Baseline Centre,939730,526,5603,80,78,0,1,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-DEMO-534-01,DEMO Devasyapadur Moderate Baseline Centre,617547,534,5562,70,65,0,2,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

@@ -1,0 +1,3 @@
+facility_id,facility_name,facility_type,district_code,taluk_code,village_code,beds,doctors_sanctioned,doctors_in_position,nurses_sanctioned,nurses_in_position,facility_status,source
+DEMO-FAC-545-01,DEMO PHC Heggadadevankote Severe Vacancy,DEMO_PHC,545,5573,618842,6,3,0,4,1,UNDERSTAFFED_DEMO,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+DEMO-FAC-526-01,DEMO PHC Devanahalli Well-Staffed,DEMO_PHC,526,5603,939730,12,2,2,4,4,FUNCTIONAL,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

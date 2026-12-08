@@ -1,0 +1,5 @@
+village_code,nearest_phc_id,distance_to_phc_km,travel_time_to_phc_minutes,road_type,flood_prone_indicator,source
+598623,KA-PHC-10011,19.5,52,UNPAVED GRAVEL,YES,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+939730,DEMO-FAC-526-01,1.8,7,Paved Asphalt,LOW,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+618842,DEMO-FAC-545-01,24.0,65,KUTCHA TRACK,HIGH,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+617547,KA-PHC-10101,8.0,26,Single Lane Asphalt,LOW,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

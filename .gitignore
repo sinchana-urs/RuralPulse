@@ -6,11 +6,23 @@
 .env.production.local
 .env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Auto-generated local secret keys & audit/backup runtime artifacts
+.ruralpulse_local_secret
+**/.ruralpulse_local_secret
+audit_archive.jsonl
+**/audit_archive.jsonl
+backups/
+**/backups/
+_archive_cleanup_*/
 
 # Databases & SQLite files
 *.db
 *.sqlite
 *.sqlite3
+*.bak_*.db
 krhi.db
 
 # Python & Virtual Environments

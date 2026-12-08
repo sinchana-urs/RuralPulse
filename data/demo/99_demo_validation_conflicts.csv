@@ -1,0 +1,5 @@
+anganwadi_id,anganwadi_name,village_code,district_code,taluk_code,children_registered,children_screened,sam_cases,mam_cases,source
+AWC-BAD-01,Invalid Village FK Row,999999999,524,5446,50,45,1,2,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-BAD-02,Screened Exceeds Registered Row,598623,524,5446,30,45,25,25,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-BAD-02,Negative Range & Duplicate PK,598623,524,5446,50,40,-3,2,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+AWC-BAD-04,Type Mismatch Row,598623,524,5446,50,not_an_int,1,1,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)

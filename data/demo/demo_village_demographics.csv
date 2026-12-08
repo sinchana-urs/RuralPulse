@@ -1,0 +1,6 @@
+village_code,population,children_under_5,elderly_population,literacy_rate,road_access,drinking_water_access,electricity_access,telecom_connectivity,source
+598623,2400,310,290,54.0,Unpaved Kutcha Road,Open Well,Limited Hours,Poor 2G,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+939730,3200,190,210,91.5,Paved All-Weather Road,Piped Tap Water,Reliable 24h,4G Good,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+618842,1950,280,260,51.0,Unpaved Gravel Road,Seasonal Stream,No Grid Backup,No Signal,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+617547,1850,155,165,76.0,Major District Road,Piped Tap Water,Grid,Poor 2G,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
+619602,1450,140,130,68.5,,,,,SYNTHETIC_DEMO_RECORD (Non-Official Scenario Seed=2026)
