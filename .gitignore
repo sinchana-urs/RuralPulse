@@ -1,4 +1,4 @@
-# Environment files (contains secret API keys & credentials)
+# Environment files & private key material (never commit credentials)
 .env
 .env.local
 .env.development.local
@@ -8,6 +8,10 @@
 !.env.example
 !backend/.env.example
 !frontend/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Auto-generated local secret keys & audit/backup runtime artifacts
 .ruralpulse_local_secret
